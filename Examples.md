@@ -34,7 +34,7 @@ func main() {
 
 	// normally run in a goroutine, respond will sit and
 	// respond to incoming calls with registered handlers
-  // until the underlying connection is closed.
+	// until the underlying connection is closed.
 	client.Respond()
 }
 
@@ -74,7 +74,7 @@ func main() {
 
 	// call sum
 	var result int
-  ctx := context.Background()
+	ctx := context.Background()
 	_, err = server.Call(ctx, "sum", []int{2, 3}, &result)
 	fatal(err)
 

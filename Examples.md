@@ -204,23 +204,25 @@ import (
 	"golang.org/x/net/websocket"
 )
 
+func fatal(err error) {
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
 func main() {
 	flag.Parse()
 
 	// create a tcp listener
 	l, err := net.Listen("tcp", "localhost:9999")
-	if err != nil {
-		log.Fatal(err)
-	}
+	fatal(err)
 
 	// setup a server with a HandlerFunc
 	srv := &rpc.Server{
 		Codec: codec.JSONCodec{},
 		Handler: rpc.HandlerFunc(func(r rpc.Responder, c *rpc.Call) {
 			// discard any arguments
-			if err := c.Receive(nil); err != nil {
-				log.Fatal(err)
-			}
+			fatal(c.Receive(nil))
 
 			// immediately continue,
 			// getting the underlying channel
@@ -250,15 +252,12 @@ func main() {
 
 	// serve until the listener closes
 	log.Println("backend listening on localhost:9999")
-	if err := srv.Serve(l); err != nil {
-		log.Fatal(err)
-	}
+	fatal(srv.Serve(l))
 }
 
 ```
 
 ```golang
-// client.go
 package main
 
 import (
@@ -272,12 +271,16 @@ import (
 	"golang.org/x/net/websocket"
 )
 
-func main() {
-	// use talk.Dial to get a client
-	client, err := talk.Dial("tcp", "localhost:9999", codec.JSONCodec{})
+func fatal(err error) {
 	if err != nil {
 		log.Fatal(err)
 	}
+}
+
+func main() {
+	// use talk.Dial to get a client
+	client, err := talk.Dial("tcp", "localhost:9999", codec.JSONCodec{})
+	fatal(err)
 	defer client.Close()
 
 	log.Println("connected to backend at localhost:9999")
@@ -294,9 +297,7 @@ func main() {
 				// make a call with our client
 				ctx := context.Background()
 				resp, err := client.Call(ctx, "", nil, nil)
-				if err != nil {
-					log.Fatal(err)
-				}
+				fatal(err)
 
 				// get the channel from response
 				ch := resp.Channel
@@ -313,9 +314,7 @@ func main() {
 
 	// start the frontend server
 	log.Println("frontend listening on localhost:8888")
-	if err := srv.ListenAndServe(); err != nil {
-		log.Fatal(err)
-	}
+	fatal(srv.ListenAndServe())
 }
 
 ```
@@ -502,14 +501,18 @@ import (
 	"github.com/progrium/qtalk-go/talk"
 )
 
+func fatal(err error) {
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
 func main() {
 	flag.Parse()
 
 	// establish connection to server
 	client, err := talk.Dial("tcp", "localhost:9999", codec.JSONCodec{})
-	if err != nil {
-		log.Fatal(err)
-	}
+	fatal(err)
 
 	// state callback handler that redraws the user list
 	client.Handle("state", rpc.HandlerFunc(func(r rpc.Responder, c *rpc.Call) {
@@ -526,9 +529,7 @@ func main() {
 
 	// call Join passing a username from arguments
 	_, err = client.Call(context.Background(), "Join", fn.Args{flag.Arg(0)}, nil)
-	if err != nil {
-		log.Fatal(err)
-	}
+	fatal(err)
 
 	// wait until we get SIGINT
 	ch := make(chan os.Signal)
@@ -537,9 +538,7 @@ func main() {
 
 	// call Leave before finishing
 	_, err = client.Call(context.Background(), "Leave", fn.Args{flag.Arg(0)}, nil)
-	if err != nil {
-		log.Fatal(err)
-	}
+	fatal(err)
 }
 
 ```

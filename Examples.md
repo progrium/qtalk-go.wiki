@@ -17,13 +17,13 @@ import (
 
 type service struct{}
 
-func (srv *service) Upper(s string) string {
+func (svc *service) Upper(s string) string {
 	return strings.ToUpper(s)
 }
 
 // methods can opt-in to receive the call as last argument.
 // also, errors can be returned to be received as remote errors.
-func (srv *service) Error(s string, c *rpc.Call) error {
+func (svc *service) Error(s string, c *rpc.Call) error {
 	return fmt.Errorf("%s [%s]", s, c.Selector)
 }
 

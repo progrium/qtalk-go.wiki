@@ -258,6 +258,7 @@ func main() {
 ```
 
 ```golang
+// client.go
 package main
 
 import (

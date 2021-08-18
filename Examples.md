@@ -659,8 +659,7 @@ func main() {
 
 ```
 The Call reference that handlers get contains a reference to a Caller, which is a client that 
-can be used to make calls back to the caller allowing callbacks. Variations of state replication
-might use a handler to return the current state and use a streaming response to stream state updates.
+can be used to make calls back to the caller, allowing callbacks. 
 
 Our client is straightforward. After setting up a connection and a handler to receive and display
 an updated username listing, we call Join with a username, wait for SIGINT, and call Leave before exiting.
@@ -725,3 +724,7 @@ func main() {
 }
 
 ```
+A variation of this state replication pattern is using a streaming handler to return the current state 
+and then stream state updates. Another approach to using callbacks would be where the caller specifies 
+a callback selector, potentially a temporary callback handler. See the `fn` package for helpers to 
+create `fn.Ptr` values from functions that can be embedded into arguments and added to your RespondMux.

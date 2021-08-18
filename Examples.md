@@ -156,8 +156,7 @@ func main() {
 	}))
 	mux.Handle("foo", sub)
 
-	// setup a server using fn.HandlerFrom to
-	// handle methods from the service type
+	// setup a server using the RespondMux
 	srv := &rpc.Server{
 		Codec:   codec.JSONCodec{},
 		Handler: mux,

@@ -90,7 +90,7 @@ func main() {
 }
 
 ```
-Call also returns a Response value, but when doing simple unary calls like this
+Call also returns a Response value that we discard here, but when doing simple unary calls like this
 we usually only care for the return value and/or the error. The Response value is used
 for more advanced scenarios, like streaming.
 

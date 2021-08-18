@@ -1,6 +1,6 @@
 ## Simple RPC
 Here is a traditional example using qtalk for unary RPC calls to remote methods. Exporting
-functions and methods is done with a reflection based helper `fn.HandlerFrom`, which works
+functions is done with a reflection based helper `fn.HandlerFrom`, which works
 with structs of methods as well as individual functions.
 ```golang
 // server.go
@@ -89,7 +89,7 @@ func main() {
 }
 
 ```
-Call is also returning a Response value, but when doing simple unary calls like this
+Call also returns a Response value, but when doing simple unary calls like this
 we usually only care for the return value and/or the error. The Response value is used
 for more advanced scenarios, like streaming.
 
@@ -152,7 +152,7 @@ func main() {
 
 ```
 The `rpc.Responder` used in the handler provides a number of ways to respond. Other than
-a normal Return, we can also Continue, which lets us either Send more values or use
+a normal Return, we can also Continue, which lets us either Send/Receive more values or use
 the underlying channel for byte level IO.
 ```golang
 // client.go
@@ -201,9 +201,13 @@ func main() {
 You might notice the selector string is optional if there is only one handler on the
 responding side. We can also not use the normal reply value in favor of working with the
 Response value directly. In this case, we check that it's a "continued" response (not
-immediately closed) and then Receive from it until an error or EOF.
+immediately closed) and then Receive from it until an error or EOF. Send and Receive
+operations use the specified codec for marshaling values.
 
 ## Bytestream Proxy
+We can also ignore RPC semantics entirely and use calls to set up "virtual connections" or
+channels to do byte level IO. This is similar to "hijacking" HTTP connections, though in this
+case it's just the multiplexed channel not the whole connection.
 
 ```golang
 // server.go

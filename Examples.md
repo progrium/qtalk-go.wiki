@@ -1,5 +1,7 @@
 ## Simple RPC
-
+Here is a traditional example using qtalk for unary RPC calls to remote methods. Exporting
+functions and methods is done with a reflection based helper `fn.HandlerFrom`, which works
+with structs of methods as well as individual functions.
 ```golang
 // server.go
 package main
@@ -46,7 +48,9 @@ func main() {
 }
 
 ```
-
+On the client side, we start using the `talk` package which makes setting up a client
+easy. You have the option of building it up on your own, making a network connection,
+setting up a mux session, then making an RPC client, but this is much more convenient.
 ```golang
 // client.go
 package main
@@ -85,9 +89,15 @@ func main() {
 }
 
 ```
+Call is also returning a Response value, but when doing simple unary calls like this
+we usually only care for the return value and/or the error. The Response value is used
+for more advanced scenarios, like streaming.
 
 ## Streaming Responses
-
+It's increasingly common for RPC systems to stream multiple results. To do this,
+we forgo the `fn.HandlerFrom` convenience and implement an `rpc.Handler`, which
+gives much more control over how calls are handled. You might notice its similarity
+to `net/http`.
 ```golang
 // server.go
 package main
@@ -141,7 +151,9 @@ func main() {
 }
 
 ```
-
+The `rpc.Responder` used in the handler provides a number of ways to respond. Other than
+a normal Return, we can also Continue, which lets us either Send more values or use
+the underlying channel for byte level IO.
 ```golang
 // client.go
 package main
@@ -186,6 +198,10 @@ func main() {
 }
 
 ```
+You might notice the selector string is optional if there is only one handler on the
+responding side. We can also not use the normal reply value in favor of working with the
+Response value directly. In this case, we check that it's a "continued" response (not
+immediately closed) and then Receive from it until an error or EOF.
 
 ## Bytestream Proxy
 

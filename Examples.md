@@ -219,8 +219,10 @@ but handlers will always get a selector in rooted path form as seen in the last 
 ## Streaming Responses
 It's increasingly common for RPC systems to stream multiple results. To do this,
 we forgo the `fn.HandlerFrom` convenience and implement an `rpc.Handler`, which
-gives much more control over how calls are handled. You might notice its similarity
-to `net/http`.
+gives much more control over how calls are handled. You might notice the similarity
+to `net/http`, including a `rpc.HandlerFunc` convenience for implementing a Handler
+with just a function.
+
 ```golang
 // server.go
 package main

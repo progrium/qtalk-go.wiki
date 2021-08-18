@@ -1,5 +1,5 @@
 ## Simple RPC
-Here is a traditional example using qtalk for unary RPC calls to remote methods. Exporting
+Here is an example using qtalk for traditional unary RPC calls to remote methods. Exporting
 functions is done with a reflection based helper `fn.HandlerFrom`, which works
 with struct methods as well as individual functions.
 ```golang

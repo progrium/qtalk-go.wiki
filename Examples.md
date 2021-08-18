@@ -94,7 +94,7 @@ Call also returns a Response value that we discard here, but when doing simple u
 we usually only care for the return value and/or the error. The Response value is used
 for more advanced scenarios, like streaming.
 
-## Selector Routing with RespondMux
+## Selector Routing
 
 We can have many different handlers responding to different selectors using a RespondMux. This has similar
 semantics to an `http.ServeMux`, but allows selectors to use dot notation or path form, and makes

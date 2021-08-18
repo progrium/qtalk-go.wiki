@@ -50,7 +50,8 @@ func main() {
 ```
 On the client side, we start using the `talk` package which makes setting up a client
 easy. You have the option of building it up on your own, making a network connection,
-setting up a mux session, then making an RPC client, but this is much more convenient.
+setting up a mux session, then making an RPC client, but this is much more convenient
+in the common case.
 ```golang
 // client.go
 package main
@@ -153,7 +154,7 @@ func main() {
 ```
 The `rpc.Responder` used in the handler provides a number of ways to respond. Other than
 a normal Return, we can also Continue, which lets us either Send/Receive more values or use
-the underlying channel for byte level IO.
+the underlying channel for byte-level IO.
 ```golang
 // client.go
 package main
@@ -202,14 +203,14 @@ The selector string in Call is optional if there is only one handler on the resp
 side. We also have the option to not use the normal reply value in favor of working with the
 Response value directly. In this case, we check that it's a "continued" response (not
 immediately closed) and then Receive from it until an error or EOF. Send and Receive
-operations use the specified codec for marshaling values.
+operations use the specified client codec for marshaling values.
 
 ## Bytestream Proxy
 We can also ignore RPC semantics entirely and use calls to set up "virtual connections" or
-channels to do byte level IO. This is similar to hijacking HTTP connections, though in this
+channels to do byte-level IO. This is similar to hijacking HTTP connections, though in this
 case it's the multiplexed channel not the whole connection.
 
-This example is more complicated but shows how you can use this to create proxies and tunnels.
+This example is more complicated but shows how you can create proxies and tunnels.
 Our server in this example will make a WebSocket connection to a specified endpoint for every
 call, then join the call channel with the WebSocket connection like a reverse proxy.
 
@@ -345,11 +346,12 @@ func main() {
 
 ```
 The end result is a WebSocket frontend that tunnels the connection to the server, then
-is reverse proxied to a specified endpoint. 
+is reverse proxied to a specified endpoint. Although not used, we can also include argument
+and return values before using the channel for this for extra metadata and signaling.
 
-## Reverse Roles
+## Reverse Roles, Bidirectionality
 
-Here is a client and server using WebSocket to let the *server* call a 
+Here is a simple client and server using WebSocket to let the *server* call a 
 sum function on the client when it connects. We still call the dialing
 side client and the accepting side server, but their roles as caller and
 responder are reversed.
@@ -428,13 +430,15 @@ func main() {
 }
 
 ```
+This not only gives us more flexibility in how the connection topology for callers and responders
+are set up, but it opens up the possibility for the general pattern of callbacks.
 
 ## State Synchronization
 This last example shows a simplified technique of state synchronization or replication. Our
-server has a list of usernames connected. When a client connects it calls Join to add its
-username to the list. This also registers the client to receive a callback passing the list of 
-usernames whenever it changes. The client can then Leave, or if it disconnects abruptly it 
-will be unregistered with the next update.
+server has a list of usernames connected, which is our state. When a client connects, it calls 
+Join to add its username to the list. This also registers the client to receive a callback 
+passing the list of usernames whenever it changes. The client can then call Leave, or if it 
+disconnects abruptly it will be unregistered with the next update.
 
 ```golang
 // server.go
@@ -517,7 +521,7 @@ func main() {
 }
 
 ```
-The Call value handlers get contains a reference to a Caller, which is a client that 
+The Call reference that handlers get contains a reference to a Caller, which is a client that 
 can be used to make calls back to the caller allowing callbacks. Variations of state replication
 might use a handler to return the current state and use a streaming response to stream state updates.
 

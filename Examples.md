@@ -479,6 +479,10 @@ The end result is a WebSocket frontend that tunnels the connection to the server
 is reverse proxied to a specified endpoint. Although not used here, we could also include argument
 and return values before using the channel this way for extra metadata and signaling.
 
+Another way to look at this is you can have RPC calls that come with an "attached" full-duplex
+pipe. Imagine an RPC call to provision a database that comes with an immediate tunneled client 
+connection to it on success.
+
 ## Reverse Roles, Bidirectional Calling
 
 Here is a simple client and server using WebSocket to let the *server* call a 

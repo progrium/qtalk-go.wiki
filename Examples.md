@@ -198,16 +198,20 @@ func main() {
 }
 
 ```
-You might notice the selector string is optional if there is only one handler on the
-responding side. We can also not use the normal reply value in favor of working with the
+The selector string in Call is optional if there is only one handler on the responding 
+side. We also have the option to not use the normal reply value in favor of working with the
 Response value directly. In this case, we check that it's a "continued" response (not
 immediately closed) and then Receive from it until an error or EOF. Send and Receive
 operations use the specified codec for marshaling values.
 
 ## Bytestream Proxy
 We can also ignore RPC semantics entirely and use calls to set up "virtual connections" or
-channels to do byte level IO. This is similar to "hijacking" HTTP connections, though in this
-case it's just the multiplexed channel not the whole connection.
+channels to do byte level IO. This is similar to hijacking HTTP connections, though in this
+case it's the multiplexed channel not the whole connection.
+
+This example is more complicated but shows how you can use this to create proxies and tunnels.
+Our server in this example will make a WebSocket connection to a specified endpoint for every
+call, then join the call channel with the WebSocket connection like a reverse proxy.
 
 ```golang
 // server.go
@@ -276,7 +280,9 @@ func main() {
 }
 
 ```
-
+The client in this example first sets up a connection to the server, then sets up a local
+WebSocket server. For every request, it will call to our server and join the incoming WebSocket
+connection with the call channel. 
 ```golang
 package main
 
@@ -338,6 +344,8 @@ func main() {
 }
 
 ```
+The end result is a WebSocket frontend that tunnels the connection to the server, then
+is reverse proxied to a specified endpoint. 
 
 ## Reverse Roles
 
@@ -422,6 +430,12 @@ func main() {
 ```
 
 ## State Synchronization
+This last example shows a simplified technique of state synchronization or replication. Our
+server has a list of usernames connected. When a client connects it can call Join to add its
+username the list. This also registers the client to receive a callback passing the list of 
+usernames whenever it changes. The client can then Leave, or if it disconnects abruptly it 
+will be unregistered with the next update.
+
 ```golang
 // server.go
 package main
@@ -503,6 +517,12 @@ func main() {
 }
 
 ```
+The Call value handlers get contains a reference to a Caller, which is a client that 
+can be used to make calls back to the caller allowing callbacks. Variations of state replication
+might use a handler to return the current state and use a streaming response to stream state updates.
+
+Our client is straightforward. After setting up a connection and a handler to receive and display
+an updated username listing, we call Join with a username, wait for SIGINT, and call Leave before exiting.
 ```golang
 // client.go
 package main

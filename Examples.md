@@ -99,7 +99,7 @@ for more advanced scenarios, like streaming.
 We can have many different handlers responding to different selectors using a RespondMux. This has similar
 semantics to an `http.ServeMux`, but allows selectors to use dot notation or path form, and makes
 it easy to nest muxes since they are also Handlers. When `fn.HandlerFrom` is given a struct, it's
-actually returning a RespondMux with handlers for each method.
+actually building a RespondMux with handlers for each method.
 
 ```golang
 // server.go

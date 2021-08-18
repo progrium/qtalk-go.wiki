@@ -276,7 +276,9 @@ func main() {
 ```
 The `rpc.Responder` used in the handler provides a number of ways to respond. Other than
 a normal Return, we can also Continue, which lets us either Send/Receive more values or use
-the underlying channel for byte-level IO. Here is our client:
+the underlying channel for byte-level IO. 
+
+In our client we finally start using the Response value returned by call.
 ```golang
 // client.go
 package main
@@ -326,7 +328,9 @@ side. We also have the option to not use the normal reply value in favor of work
 Response value directly. In this case, we check that it's a "continued" response (not
 immediately closed) and then Receive from it until an error or EOF. Send and Receive
 operations use the codec specified when setting up the client for marshaling values. 
-In this case, as with all the examples, we're using JSON.
+
+In all these examples, we're using a builtin JSON codec that wraps `encoding/json`, but codecs
+for other formats like msgpack, protobufs, or something custom can be used as well.
 
 ## Bytestream Proxy
 We can also ignore RPC semantics and marshaling codecs entirely and use calls to set up 

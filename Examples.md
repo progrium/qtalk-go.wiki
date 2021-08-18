@@ -388,6 +388,8 @@ func main() {
 }
 
 ```
+This is a reverse example where the "other" side than usual is making a call, but the
+point of bidirectionality is that both sides can make and respond to calls.
 
 ```golang
 // server.go

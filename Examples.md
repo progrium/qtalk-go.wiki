@@ -1,7 +1,7 @@
 ## Simple RPC
 Here is a traditional example using qtalk for unary RPC calls to remote methods. Exporting
 functions is done with a reflection based helper `fn.HandlerFrom`, which works
-with structs of methods as well as individual functions.
+with struct methods as well as individual functions.
 ```golang
 // server.go
 package main

@@ -431,8 +431,8 @@ func main() {
 
 ## State Synchronization
 This last example shows a simplified technique of state synchronization or replication. Our
-server has a list of usernames connected. When a client connects it can call Join to add its
-username the list. This also registers the client to receive a callback passing the list of 
+server has a list of usernames connected. When a client connects it calls Join to add its
+username to the list. This also registers the client to receive a callback passing the list of 
 usernames whenever it changes. The client can then Leave, or if it disconnects abruptly it 
 will be unregistered with the next update.
 

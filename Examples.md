@@ -86,7 +86,7 @@ func main() {
 
 ```
 
-## Streaming Example
+## Streaming Responses
 
 ```golang
 // server.go
@@ -319,7 +319,7 @@ func main() {
 
 ```
 
-## Reverse Role Example
+## Reverse Roles
 
 Here is a client and server using WebSocket to let the *server* call a 
 sum function on the client when it connects. We still call the dialing

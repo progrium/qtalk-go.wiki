@@ -94,6 +94,129 @@ Call also returns a Response value that we discard here, but when doing simple u
 we usually only care for the return value and/or the error. The Response value is used
 for more advanced scenarios, like streaming.
 
+## Selector Routing with RespondMux
+
+We can have many different handlers responding to different selectors using a RespondMux. This has similar
+semantics to an `http.ServeMux`, but allows selectors to use dot notation or path form, and makes
+it easy to nest muxes since they are also Handlers. When `fn.HandlerFrom` is given a struct, it's
+actually returning a RespondMux with handlers for each method.
+
+```golang
+// server.go
+package main
+
+import (
+	"fmt"
+	"log"
+	"net"
+	"path"
+
+	"github.com/progrium/qtalk-go/codec"
+	"github.com/progrium/qtalk-go/fn"
+	"github.com/progrium/qtalk-go/rpc"
+)
+
+type dog struct{}
+
+func (d *dog) Bark() string {
+	return "BARK!"
+}
+
+func (d *dog) Growl() string {
+	return "Grrrr"
+}
+
+// when structs used with fn.HandlerFrom also implement
+// the rpc.Handler interface, it will be used as a catch-all
+// for selectors that don't match method names
+func (d *dog) RespondRPC(r rpc.Responder, c *rpc.Call) {
+	// selectors are normalized to a path form when passed
+	// into the handler, ie "dog.Rollover" becomes "/dog/Rollover"
+	r.Return(fmt.Sprintf("%s??", path.Base(c.Selector)))
+}
+
+func main() {
+	// create a tcp listener
+	l, err := net.Listen("tcp", "localhost:9999")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// create a respond mux to handle different selector patterns
+	mux := rpc.NewRespondMux()
+	mux.Handle("dog", fn.HandlerFrom(new(dog)))
+	mux.Handle("dog.owner.Speak", rpc.HandlerFunc(func(r rpc.Responder, c *rpc.Call) {
+		r.Return("I love my dog!")
+	}))
+
+	// create a sub-mux for foo that will match selectors starting with foo.bar.
+	sub := rpc.NewRespondMux()
+	sub.Handle("bar.", rpc.HandlerFunc(func(r rpc.Responder, c *rpc.Call) {
+		r.Return(c.Selector)
+	}))
+	mux.Handle("foo", sub)
+
+	// setup a server using fn.HandlerFrom to
+	// handle methods from the service type
+	srv := &rpc.Server{
+		Codec:   codec.JSONCodec{},
+		Handler: mux,
+	}
+
+	// serve until the listener closes
+	srv.Serve(l)
+}
+
+```
+This client simply iterates over a list of selectors to call and prints the selector with its returned reply.
+```golang
+// client.go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/progrium/qtalk-go/codec"
+	"github.com/progrium/qtalk-go/talk"
+)
+
+func main() {
+	ctx := context.Background()
+
+	// use talk.Dial to get a client
+	client, err := talk.Dial("tcp", "localhost:9999", codec.JSONCodec{})
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer client.Close()
+
+	selectors := []string{"dog.Bark", "dog/Growl", "dog.Dance", "dog.owner.Speak", "foo.bar.baz.qux"}
+
+	// call with each selector and print the string return value
+	for _, sel := range selectors {
+		var ret string
+		if _, err := client.Call(ctx, sel, nil, &ret); err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println(sel, "=>", ret)
+	}
+
+}
+
+```
+Output:
+```
+dog.Bark => BARK!
+dog/Growl => Grrrr
+dog.Dance => Dance??
+dog.owner.Speak => I love my dog!
+foo.bar.baz.qux => /foo/bar/baz/qux
+```
+This shows we can use dot or slash separators (or mixed!) as desired for our application,
+but handlers will always get a selector in rooted path form as seen in the last result.
+
 ## Streaming Responses
 It's increasingly common for RPC systems to stream multiple results. To do this,
 we forgo the `fn.HandlerFrom` convenience and implement an `rpc.Handler`, which

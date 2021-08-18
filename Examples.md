@@ -277,7 +277,7 @@ func main() {
 ```
 The `rpc.Responder` used in the handler provides a number of ways to respond. Other than
 a normal Return, we can also Continue, which lets us either Send/Receive more values or use
-the underlying channel for byte-level IO.
+the underlying channel for byte-level IO. Here is our client:
 ```golang
 // client.go
 package main
@@ -513,9 +513,9 @@ func main() {
 }
 
 ```
-This reverse example shows the "other" side than usual is making a call, but the
-point of bidirectional calling is that both sides can make and respond to calls. 
-The protocol is symmetrical.
+This example shows the "other" side than usual is making a call, but the
+point of bidirectional calling is that both sides can make and respond to calls
+at any time. The protocol is symmetrical.
 
 ```golang
 // server.go
@@ -693,6 +693,8 @@ func main() {
 			log.Println(err)
 			return
 		}
+		// the nonsense are terminal escape codes
+		// to return to the last line and clear it
 		fmt.Println("\u001B[1A\u001B[K", users)
 	}))
 

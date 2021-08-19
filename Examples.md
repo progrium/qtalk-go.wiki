@@ -411,9 +411,10 @@ func main() {
 }
 
 ```
-The client in this example first sets up a connection to our server, then sets up a local
-WebSocket server. For every request, it will call to our server and join the incoming WebSocket
-connection with the call channel. 
+The client now sets up a connection to our server, then sets up a local
+WebSocket server frontend. For every request, it will call to our server and join the incoming WebSocket
+connection with the call channel, effectively connecting it with the connection our server made
+to its configured endpoint. 
 ```golang
 package main
 

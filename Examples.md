@@ -94,6 +94,93 @@ Call also returns a Response value that we discard here, but when doing simple u
 we usually only care for the return value and/or the error. The Response value is used
 for more advanced scenarios, like streaming.
 
+## Bidirectional Calling
+
+Here is a simple client and server using WebSocket to let the *server* call a 
+sum function on the client when it connects. We still call the dialing
+side client and the accepting side server, but their roles as caller and
+responder are reversed.
+
+```go
+// client.go
+package main
+
+import (
+	"log"
+
+	"github.com/progrium/qtalk-go/codec"
+	"github.com/progrium/qtalk-go/fn"
+	"github.com/progrium/qtalk-go/talk"
+)
+
+func sum(a, b int) int {
+	return a + b
+}
+
+func main() {
+	// establish connection to server over websocket using JSON
+	client, err := talk.Dial("ws", "localhost:8080", codec.JSONCodec{})
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// create handler from sum function for selector "sum"
+	client.Handle("sum", fn.HandlerFrom(sum))
+
+	// normally run in a goroutine, respond will sit and
+	// respond to incoming calls with registered handlers
+	client.Respond()
+}
+
+```
+This example shows the "other" side than usual is making a call, but the
+point of bidirectional calling is that both sides can make and respond to calls
+at any time. The protocol is symmetrical.
+
+```golang
+// server.go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/progrium/qtalk-go/codec"
+	"github.com/progrium/qtalk-go/mux"
+	"github.com/progrium/qtalk-go/talk"
+)
+
+func fatal(err error) {
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+func main() {
+	// create a websocket mux listener
+	l, err := mux.ListenWS("localhost:8080")
+	fatal(err)
+
+	// accept a mux session
+	// and make a peer
+	sess, err := l.Accept()
+	fatal(err)
+	server := talk.NewPeer(sess, codec.JSONCodec{})
+	defer server.Close()
+
+	// call sum
+	var result int
+	_, err = server.Call(context.Background(), "sum", []int{2, 3}, &result)
+	fatal(err)
+
+	fmt.Println("result:", result)
+}
+
+```
+This not only gives us more flexibility in how the connection topology for callers and responders
+are set up, but it opens up the possibility for the general pattern of callbacks.
+
 ## Selector Routing
 
 We can have many different handlers responding to different selectors using a RespondMux. This has similar
@@ -483,93 +570,6 @@ and return values before using the channel this way for extra metadata and signa
 Another way to look at this is you can have RPC calls that come with an "attached" full-duplex
 pipe. Imagine an RPC call to provision a database that comes with an immediate tunneled client 
 connection to it on success.
-
-## Bidirectional Calling
-
-Here is a simple client and server using WebSocket to let the *server* call a 
-sum function on the client when it connects. We still call the dialing
-side client and the accepting side server, but their roles as caller and
-responder are reversed.
-
-```go
-// client.go
-package main
-
-import (
-	"log"
-
-	"github.com/progrium/qtalk-go/codec"
-	"github.com/progrium/qtalk-go/fn"
-	"github.com/progrium/qtalk-go/talk"
-)
-
-func sum(a, b int) int {
-	return a + b
-}
-
-func main() {
-	// establish connection to server over websocket using JSON
-	client, err := talk.Dial("ws", "localhost:8080", codec.JSONCodec{})
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	// create handler from sum function for selector "sum"
-	client.Handle("sum", fn.HandlerFrom(sum))
-
-	// normally run in a goroutine, respond will sit and
-	// respond to incoming calls with registered handlers
-	client.Respond()
-}
-
-```
-This example shows the "other" side than usual is making a call, but the
-point of bidirectional calling is that both sides can make and respond to calls
-at any time. The protocol is symmetrical.
-
-```golang
-// server.go
-package main
-
-import (
-	"context"
-	"fmt"
-	"log"
-
-	"github.com/progrium/qtalk-go/codec"
-	"github.com/progrium/qtalk-go/mux"
-	"github.com/progrium/qtalk-go/talk"
-)
-
-func fatal(err error) {
-	if err != nil {
-		log.Fatal(err)
-	}
-}
-
-func main() {
-	// create a websocket mux listener
-	l, err := mux.ListenWS("localhost:8080")
-	fatal(err)
-
-	// accept a mux session
-	// and make a peer
-	sess, err := l.Accept()
-	fatal(err)
-	server := talk.NewPeer(sess, codec.JSONCodec{})
-	defer server.Close()
-
-	// call sum
-	var result int
-	_, err = server.Call(context.Background(), "sum", []int{2, 3}, &result)
-	fatal(err)
-
-	fmt.Println("result:", result)
-}
-
-```
-This not only gives us more flexibility in how the connection topology for callers and responders
-are set up, but it opens up the possibility for the general pattern of callbacks.
 
 ## State Synchronization
 This last example shows a simplified technique of state synchronization or replication. Our

@@ -133,7 +133,7 @@ func main() {
 }
 
 ```
-This example shows the "other" side than usual is making a call, but the
+This example shows the other side than usual making a call, but the
 point of bidirectional calling is that both sides can make and respond to calls
 at any time. The protocol is symmetrical.
 
@@ -363,7 +363,7 @@ func main() {
 }
 
 ```
-The `rpc.Responder` used in the handler provides a number of ways to respond. Other than
+The `rpc.Responder` used in the handler provides two ways to respond. Other than
 a normal Return, we can also Continue, which lets us either Send/Receive more values or use
 the underlying channel for byte-level IO. 
 
@@ -424,12 +424,12 @@ for other formats like msgpack, protobufs, or something custom can be used as we
 ## Bytestream Proxy
 We can also ignore RPC semantics and marshaling codecs entirely and use calls to set up 
 "virtual connections" or channels to do byte-level IO. This is similar to hijacking HTTP 
-connections where you stop speaking HTTP and start using like a raw TCP socket, though in this 
+connections where you stop speaking HTTP and start using it like a raw TCP socket, though in this 
 case we're only hijacking the multiplexed channel not the whole connection.
 
 This example is more complicated but shows how you can create proxies and tunnels.
 Our server in this example will make a WebSocket connection to a specified endpoint for every
-call, then join the call channel with the WebSocket connection like a reverse proxy.
+incoming call, then join the calling channel with the WebSocket connection like a reverse proxy.
 
 ```golang
 // server.go
@@ -498,9 +498,9 @@ func main() {
 }
 
 ```
-The client now sets up a connection to our server, then sets up a local
+The client sets up a connection to our server, then sets up a local
 WebSocket server frontend. For every request, it will call to our server and join the incoming WebSocket
-connection with the call channel, effectively connecting it with the connection our server made
+connection with the call channel, effectively connecting it with the connection our server makes
 to its configured endpoint. 
 ```golang
 package main
@@ -563,9 +563,10 @@ func main() {
 }
 
 ```
-The end result is a WebSocket frontend that tunnels the connection to the server, then
-is reverse proxied to a specified endpoint. Although not used here, we could also include argument
-and return values before using the channel this way for extra metadata and signaling.
+The end result is a WebSocket frontend client that tunnels the connection via qtalk to our server, which then
+opens a connection to a WebSocket backend joining it with the original WebSocket connection from the client. 
+Although not used here, we could also include argument and return values before using the channel this way
+for extra metadata and signaling.
 
 Another way to look at this is you can have RPC calls that come with an "attached" full-duplex
 pipe. Imagine an RPC call to provision a database that comes with an immediate tunneled client 
@@ -659,7 +660,7 @@ func main() {
 }
 
 ```
-The Call reference that handlers get contains a reference to a Caller, which is a client that 
+The Call pointer that handlers get contains a reference to a Caller, which is a client that 
 can be used to make calls back to the caller, allowing callbacks. 
 
 Our client is straightforward. After setting up a connection and a handler to receive and display
@@ -727,5 +728,5 @@ func main() {
 ```
 A variation of this state replication pattern is using a streaming handler to return the current state 
 and then stream state updates. Another approach to using callbacks would be where the caller specifies 
-a callback selector, potentially a temporary callback handler. See the `fn` package for helpers to 
+a callback selector, potentially to a temporary callback handler. See the `fn` package for helpers to 
 create `fn.Ptr` values from functions that can be embedded into arguments and added to your RespondMux.

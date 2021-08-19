@@ -483,7 +483,7 @@ Another way to look at this is you can have RPC calls that come with an "attache
 pipe. Imagine an RPC call to provision a database that comes with an immediate tunneled client 
 connection to it on success.
 
-## Reverse Roles, Bidirectional Calling
+## Bidirectional Calling
 
 Here is a simple client and server using WebSocket to let the *server* call a 
 sum function on the client when it connects. We still call the dialing

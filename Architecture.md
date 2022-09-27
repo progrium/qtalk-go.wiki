@@ -12,7 +12,7 @@ type Caller interface {
 }
 ```
 
-The `Call` method takes a `Context` as it is a potentially long-running method, a `selector` to describe the function to call, a `params` value that is often (but not always) an array of function arguments, and a `reply` value that is expected to be a reference an initialized variable to store the return value, which can be nil if none is expected. `Call` returns a `Response` value that can often be ignored, but provides an API for non-unary (single return value) calls and streams. It also returns a possible error value, which could be an error along the way to invoking the function, or it could be an error returned by the remote function.
+The `Call` method takes a `Context` as it is a potentially long-running method, a `selector` to describe the function to call, a `params` value that is often (but not always) an array of function arguments, and a `reply` value that is expected to be a reference an initialized variable to store the return value, which can be nil if none is expected. `Call` returns a `Response` value that can often be ignored, but provides an API for non-unary (multi return value) calls and streams. It also returns a possible error value, which could be an error along the way to invoking the function, or it could be an error returned by the remote function.
 
 A typical RPC call looks something like this:
 ```golang

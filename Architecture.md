@@ -1,4 +1,4 @@
-qtalk is a simple but highly versatile RPC/IPC "stack", which is easy to implement in different languages. This document covers the architecture of this stack for those implementing it in other languages. We recommend implementing a similar API as well, so we'll start with a quick overview of the API before going into the wire protocol. 
+qtalk is a deceptively simple but highly versatile RPC/IPC "stack", which is easy to implement in different languages. This document covers the architecture of this stack for those implementing it in other languages. We recommend implementing a similar API as well, so we'll start with a quick overview of the API before going into the wire protocol. 
 
 ## API Overview
 

@@ -24,7 +24,7 @@ if err != nil {
 ```
 The `fn.Args` type is a convenience type for `[]interface{}`. In newer versions of Go, `[]any` can also be used. However, the params value can also be a single non-slice value if the responding handler is expecting it. 
  
-The responding side has an API very similar to the `net/http` package, with an `rpc.Server` that takes an `rpc.Handler`. Similar to the `http.Handler` interface, the `rpc.Handler` looks like this:
+The responding side has an API very similar to the `net/http` package, with an `rpc.Server` that takes an `rpc.Handler`. Modeled after the `http.Handler` interface, the `rpc.Handler` looks like this:
 
 ```golang
 type Handler interface {

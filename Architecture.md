@@ -66,7 +66,7 @@ This server would respond to the example call we made at the top. Notice that th
 
 ## Protocol Overview
 
-The qtalk protocol is built on top of a multiplexing layer that provides multiple bidirectional byte-streams over a single connection transport. This allows each RPC call to exist in their own virtual "connection", not only eliminating the need to track which response corresponds with which call, but allows us to easily make a call switch into another protocol or just become a byte-stream without interfering with other calls. It gives us simplicity *and* flexibility.
+The qtalk protocol is built on top of a multiplexing layer that provides multiple bidirectional byte-streams over a single persistent connection transport. This allows each RPC call to exist in their own virtual "connection", not only eliminating the need to track which response corresponds with which call, but allows us to easily make a call switch into another protocol or just become a byte-stream without interfering with other calls. It gives us simplicity *and* flexibility.
 
 ### Muxing Layer
 

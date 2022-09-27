@@ -12,7 +12,7 @@ type Caller interface {
 }
 ```
 
-The `Call` method takes a `Context` as it is a potentially long-running method (Go specific idiom), a `selector` to describe the function to call, a `params` value that is often (but not always) an array of function arguments, and a `reply` value that is expected to be a reference an initialized variable to store the return value, which can be nil if none is expected. `Call` returns a `Response` value that can often be ignored, but provides an API for non-unary (multi return value) calls and streams. It also returns a possible error value, which could be an error along the way to invoking the function, or it could be an error returned by the remote function (which will be prepended with `remote:`).
+The `Call` method takes a `Context` as it is a potentially long-running method (Go specific idiom), a `selector` to describe the function to call, a `params` value that is often (but not always) an array of function arguments, and a `reply` value that is expected to be a reference to an initialized variable to store the return value, which can be nil if none is expected. `Call` returns a `Response` value that can often be ignored, but provides an API for non-unary (multi return value) calls and streams. It also returns a possible error value, which could be an error along the way to invoking the function, or it could be an error returned by the remote function (which will be prepended with `remote:`).
 
 A typical RPC call looks something like this:
 ```golang
@@ -66,7 +66,7 @@ This server would respond to the example call we made at the top. Notice that th
 
 ## Protocol Overview
 
-The qtalk protocol is built on top of a multiplexing layer that provides virtual bidirectional byte-streams over a single connection transport. This allows each RPC call to exist in their own virtual "connection", not only eliminating the need to track which response corresponds with which call, but allows us to easily make a call switch into another protocol or just become a byte-stream without interfering with other calls. It gives us simplicity *and* flexibility.
+The qtalk protocol is built on top of a multiplexing layer that provides multiple bidirectional byte-streams over a single connection transport. This allows each RPC call to exist in their own virtual "connection", not only eliminating the need to track which response corresponds with which call, but allows us to easily make a call switch into another protocol or just become a byte-stream without interfering with other calls. It gives us simplicity *and* flexibility.
 
 ### Muxing Layer
 
